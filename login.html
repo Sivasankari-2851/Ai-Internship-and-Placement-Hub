@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | AI Placement Hub</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { 
+            background-color: #f4f7fa; 
+            height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif; 
+        }
+        .login-card { 
+            border: none; 
+            border-radius: 16px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
+            padding: 40px; 
+            width: 100%;
+            max-width: 400px;
+            background: #fff;
+        }
+        .btn-primary { 
+            background-color: #007bff; 
+            border: none; 
+            padding: 12px; 
+            font-weight: bold; 
+            transition: 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+        .form-label { font-weight: 600; color: #444; }
+        .back-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Back to Home Button -->
+    <a href="index.html" class="back-home"><i class="fas fa-arrow-left me-2"></i>Back to Home</a>
+
+    <div class="login-card shadow-lg">
+        <h2 class="text-center mb-4 fw-bold text-primary">Login to Hub</h2>
+        
+        <form onsubmit="event.preventDefault(); login();">
+            <!-- 1. Role Selection -->
+            <div class="mb-3">
+                <label class="form-label small">Login As</label>
+                <select id="role" class="form-select form-select-lg">
+                    <option value="student">I am a Student</option>
+                    <option value="company">I am a Recruiter</option>
+                    <option value="admin">I am an Admin</option>
+                </select>
+            </div>
+
+            <!-- 2. Email Input -->
+            <div class="mb-3">
+                <label class="form-label small">Email Address</label>
+                <input type="email" id="email" class="form-control" placeholder="ENTER YOUR MAIL" required>
+            </div>
+
+            <!-- 3. Password Input -->
+            <div class="mb-4">
+                <label class="form-label small">Password</label>
+                <input type="password" id="password" class="form-control" placeholder="ENTER YOUR PASSWORD" required>
+            </div>
+
+            <!-- 4. Login Button -->
+            <button type="submit" class="btn btn-primary w-100 shadow-sm">
+                Login to Dashboard
+            </button>
+        </form>
+
+        <div class="mt-4 text-center">
+            <p class="small text-muted">Don't have an account? <br>
+                <a href="student.html" class="text-decoration-none fw-bold">Sign up as Student</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+    async function login() {
+        const role = document.getElementById("role").value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        // அட்மினுக்கான நேரடி சோதனை (Demo Purposes)
+        if (role === "admin") {
+            if (email === "admin@gmail.com" && password === "admin123") {
+                localStorage.setItem("userRole", "admin");
+                localStorage.setItem("userName", "Administrator");
+                window.location.href = "admin.html";
+                return;
+            } else {
+                alert("தவறான அட்மின் விவரங்கள்!");
+                return;
+            }
+        }
+
+        try {
+            console.log("Connecting to backend...");
+            
+            const response = await fetch("http://127.0.0.1:8000/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password, role })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // லாகின் வெற்றி - தகவல்களைச் சேமிக்கிறோம்
+                localStorage.clear(); // பழைய தரவுகளை அழிக்கிறது
+                localStorage.setItem("userEmail", email);
+                localStorage.setItem("userRole", role);
+                localStorage.setItem("userName", data.user.name || data.user.company_name || "User");
+                
+                // ரோல் படி அந்தந்த பக்கத்திற்கு அனுப்புகிறோம்
+                if (role === "student") {
+                    // மாணவர் என்றால் அவருடைய AI ஸ்கோரையும் சேமிக்கிறோம்
+                    localStorage.setItem("userScore", data.user.score || 0);
+                    window.location.href = "student_next.html";
+                } else if (role === "company") {
+                    window.location.href = "company.html";
+                }
+            } else {
+                // சர்வர் சொல்லும் எர்ரர் மெசேஜ் (Invalid credentials)
+                alert(data.error || "லாகின் தோல்வி அடைந்தது!");
+            }
+        } catch (err) {
+            alert("பேக்கெண்ட் கனெக்ட் ஆகவில்லை! ❌\nசெக் பண்ணுங்க: விஎஸ் கோடுல 'node server.js' ஓடுகிறதா?");
+            console.error("Login Error:", err);
+        }
+    }
+    </script>
+</body>
+</html>

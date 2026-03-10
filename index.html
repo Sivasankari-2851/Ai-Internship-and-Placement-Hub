@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Internship & Placement Hub</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS STYLES */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; scroll-behavior: smooth; }
+        body { background-color: #f8fbff; }
+
+        /* Navigation */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 8%; background: #fff; box-shadow: 0 2px 15px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; }
+        .logo { font-size: 26px; font-weight: 800; color: #007bff; display: flex; align-items: center; gap: 10px; }
+        .nav-links { list-style: none; display: flex; align-items: center; }
+        .nav-links li { margin: 0 15px; }
+        .nav-links a { text-decoration: none; color: #444; font-weight: 600; transition: 0.3s; font-size: 0.95rem; }
+        .nav-links a:hover { color: #007bff; }
+        .btn-login { background: #007bff; color: white !important; padding: 10px 28px; border-radius: 8px; font-weight: bold; }
+
+        /* Hero Section */
+        .hero { min-height: 80vh; display: flex; align-items: center; padding: 0 8%; background: radial-gradient(circle at 90% 50%, rgba(0, 123, 255, 0.08) 0%, rgba(255, 255, 255, 0) 50%); }
+        .hero-container { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; width: 100%; gap: 30px; }
+        .hero-content h1 { font-size: 3.8rem; color: #1a1a1a; margin-bottom: 20px; line-height: 1.1; font-weight: 800; }
+        .hero-content h1 span { color: #007bff; }
+        .hero-content p { font-size: 1.25rem; color: #666; margin-bottom: 40px; line-height: 1.6; max-width: 550px; }
+        .hero-btns .btn { padding: 16px 35px; border-radius: 10px; text-decoration: none; font-weight: 700; display: inline-block; transition: 0.3s; margin-right: 15px; font-size: 1rem; }
+        .btn-primary { background: #007bff; color: white; box-shadow: 0 8px 20px rgba(0, 123, 255, 0.2); }
+        .btn-outline { border: 2px solid #007bff; color: #007bff; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .hero-image-wrapper img { width: 100%; max-width: 500px; border-radius: 25px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1); }
+
+        /* Features */
+        .features { padding: 100px 8%; background-color: #fff; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .section-title { grid-column: 1 / -1; text-align: center; margin-bottom: 50px; }
+        .feature-card { padding: 45px 30px; text-align: center; border-radius: 20px; background: #f8fbff; border: 1px solid #f0f0f0; transition: 0.4s ease; }
+        .feature-card i { font-size: 45px; color: #007bff; margin-bottom: 20px; }
+
+        /* About */
+        .about { padding: 100px 8%; background-color: #f8fbff; }
+        .about-grid { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 60px; }
+        .about-text h2 { font-size: 2.5rem; margin-bottom: 20px; }
+        .about-points li { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; font-weight: 600; }
+        .about-points li i { color: #28a745; }
+
+        /* 🤖 CHATBOT CSS */
+        #chat-launcher { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: #007bff; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; z-index: 2000; box-shadow: 0 10px 25px rgba(0,123,255,0.3); transition: 0.3s; }
+        #chat-window { position: fixed; bottom: 100px; right: 30px; width: 350px; height: 480px; background: white; border-radius: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.15); z-index: 2000; display: none; flex-direction: column; overflow: hidden; border: 1px solid #eee; }
+        .chat-header { background: #007bff; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        #chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .message { max-width: 80%; padding: 10px 15px; border-radius: 15px; font-size: 14px; }
+        .bot-msg { background: #f0f2f5; align-self: flex-start; }
+        .user-msg { background: #007bff; color: white; align-self: flex-end; }
+        .chat-footer { padding: 15px; border-top: 1px solid #eee; display: flex; gap: 10px; }
+        #user-input { flex: 1; border: 1px solid #ddd; padding: 10px 15px; border-radius: 25px; outline: none; }
+        
+        footer { padding: 40px; text-align: center; background: #1a1a1a; color: #aaa; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo"><i class="fas fa-graduation-cap"></i> AI Placement Hub</div>
+        <ul class="nav-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="login.html" class="btn-login shadow-sm">Login</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1>Smart Way to Get Your <span>Dream Internship</span></h1>
+                <p>AI-powered platform to bridge the gap between students and companies. Get your resume scored, find matching skills, and kickstart your career today.</p>
+                <div class="hero-btns">
+                    <a href="login.html" class="btn btn-primary">Get Started</a>
+                    <a href="#features" class="btn btn-outline">Explore Features</a>
+                </div>
+            </div>
+            <div class="hero-image-wrapper">
+                <img src="./images/students.jpg" alt="Placement Success">
+            </div>
+        </div>
+    </header>
+
+    <section class="features" id="features">
+        <div class="section-title"><h2>Our Core <span>AI Features</span></h2></div>
+        <div class="feature-card"><i class="fas fa-brain"></i><h3>AI Scoring</h3><p>Smart algorithms to give you a detailed resume score.</p></div>
+        <div class="feature-card"><i class="fas fa-handshake"></i><h3>Direct Matching</h3><p>We match you with recruiters looking for your specific skills.</p></div>
+        <div class="feature-card"><i class="fas fa-chart-pie"></i><h3>Smart Insights</h3><p>Identify weaknesses and get skill suggestions.</p></div>
+    </section>
+
+    <section class="about" id="about">
+        <div class="about-grid">
+            <div class="about-img"><img src="https://img.freepik.com/free-vector/vision-statement-concept-illustration_114360-7576.jpg" alt="About" style="width: 100%; border-radius: 20px;"></div>
+            <div class="about-text">
+                <h2>Why Choose <span>AI Placement Hub?</span></h2>
+                <p>Designed to simplify the internship search process using advanced AI algorithms.</p>
+                <ul class="about-points">
+                    <li><i class="fas fa-check-circle"></i> AI Skill Gap Analysis</li>
+                    <li><i class="fas fa-check-circle"></i> Resume Scoring</li>
+                    <li><i class="fas fa-check-circle"></i> Recruiter Connection</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🤖 CHATBOT HTML -->
+    <div id="chat-launcher" onclick="toggleChat()"><i class="fas fa-comment-dots" id="chat-icon"></i></div>
+    <div id="chat-window">
+        <div class="chat-header"><span>Placement Assistant</span><i class="fas fa-times" style="cursor:pointer;" onclick="toggleChat()"></i></div>
+        <div id="chat-messages"><div class="message bot-msg">Hi! How can I help you with your career today?</div></div>
+        <div class="chat-footer">
+            <input type="text" id="user-input" placeholder="Ask me something..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button style="border:none; background:none; color:#007bff;" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <footer><p>&copy; 2026 AI Internship & Placement Hub | Designed by Sivasankari</p></footer>
+
+    <!-- 🤖 CHATBOT JS (Correct Frontend Logic) -->
+    <script>
+        function toggleChat() {
+            const win = document.getElementById('chat-window');
+            win.style.display = (win.style.display === 'none' || win.style.display === '') ? 'flex' : 'none';
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const chatMessages = document.getElementById('chat-messages');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            // User msg
+            chatMessages.innerHTML += `<div class="message user-msg">${msg}</div>`;
+            input.value = "";
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                // Fetch response from server.js
+                const response = await fetch("http://127.0.0.1:8000/api/chatbot", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: msg })
+                });
+                const data = await response.json();
+
+                setTimeout(() => {
+                    chatMessages.innerHTML += `<div class="message bot-msg">${data.reply}</div>`;
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 500);
+            } catch (err) {
+                chatMessages.innerHTML += `<div class="message bot-msg">Error: Server is not running.</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

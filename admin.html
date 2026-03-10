@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel | AI Placement Hub</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+        .navbar { background-color: #212529 !important; padding: 15px; }
+        .stat-card { border-radius: 15px; border: none; padding: 25px; color: white; transition: 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .bg-blue { background: linear-gradient(45deg, #007bff, #00c6ff); }
+        .bg-green { background: linear-gradient(45deg, #28a745, #5cd85d); }
+        .bg-orange { background: linear-gradient(45deg, #fd7e14, #ffb347); }
+        .card { border-radius: 15px; border: none; }
+        .trust-score { font-weight: bold; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark shadow-sm">
+    <div class="container">
+        <span class="navbar-brand fw-bold"><i class="fas fa-shield-alt me-2"></i> Admin Monitoring Panel</span>
+        <a href="index.html" class="btn btn-outline-light btn-sm">Log Out</a>
+    </div>
+</nav>
+
+<div class="container mt-4 mb-5">
+    <!-- 📊 TOP STATS SECTION -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="stat-card bg-blue shadow">
+                <h6>Total Registered Students</h6>
+                <h2 id="totalStudents" class="fw-bold">0</h2>
+                <i class="fas fa-user-graduate float-end opacity-50" style="font-size: 30px; margin-top: -35px;"></i>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card bg-green shadow">
+                <h6>Total Internships Posted</h6>
+                <h2 id="totalJobs" class="fw-bold">0</h2>
+                <i class="fas fa-briefcase float-end opacity-50" style="font-size: 30px; margin-top: -35px;"></i>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card bg-orange shadow">
+                <h6>Average AI Resume Score</h6>
+                <h2 id="avgScore" class="fw-bold">0%</h2>
+                <i class="fas fa-brain float-end opacity-50" style="font-size: 30px; margin-top: -35px;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📈 CHARTS & LOGS -->
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card shadow p-4 border-0">
+                <h4 class="fw-bold mb-3">AI Engine Performance Check</h4>
+                <canvas id="performanceChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow p-4 border-0">
+                <h4 class="fw-bold mb-3">System Integrity</h4>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        MySQL Database <span class="badge bg-success">Active</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Flask AI Engine <span class="badge bg-success">Active</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Fake Detection <span class="badge bg-primary">Enabled</span>
+                    </li>
+                </ul>
+                <div class="alert alert-info mt-3 small py-2">
+                    <i class="fas fa-info-circle me-1"></i> All systems are running at <b>99.9% uptime</b>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📜 CERTIFICATE VERIFICATION SECTION (NEW FEATURE) -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card shadow p-4 border-0">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold text-dark"><i class="fas fa-file-contract text-primary me-2"></i> Pending Certificate Verifications</h4>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="loadPendingCertificates()"><i class="fas fa-sync-alt me-1"></i> Refresh List</button>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student Email</th>
+                                <th>Course/Certificate Name</th>
+                                <th>AI Trust Score (Fake Detection)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="certTableBody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Loading pending certificates...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 1. புள்ளிவிவரங்களை லோட் செய்தல் ---
+    async function loadStats() {
+        try {
+            const response = await fetch("http://127.0.0.1:8000/api/admin/stats");
+            const data = await response.json();
+
+            document.getElementById("totalStudents").innerText = data.students;
+            document.getElementById("totalJobs").innerText = data.jobs;
+            document.getElementById("avgScore").innerText = data.avgAI + "%";
+
+            initChart();
+        } catch (err) { console.error("Admin API stats failed"); }
+    }
+
+    // --- 2. சான்றிதழ்களை லோட் செய்தல் (Certificate Verification Logic) ---
+    async function loadPendingCertificates() {
+        const tbody = document.getElementById("certTableBody");
+        try {
+            const res = await fetch("http://127.0.0.1:8000/api/admin/pending-certs");
+            const certs = await res.json();
+
+            if(certs.length === 0) {
+                tbody.innerHTML = "<tr><td colspan='4' class='text-center py-4'>No pending certificates for review. ✅</td></tr>";
+                return;
+            }
+
+            tbody.innerHTML = "";
+            certs.forEach(c => {
+                // AI Trust Score-க்கு ஏற்ப நிறம் மாறும்
+                const badgeColor = c.verification_score >= 80 ? 'text-success' : (c.verification_score >= 50 ? 'text-warning' : 'text-danger');
+                const warningIcon = c.verification_score < 50 ? '<i class="fas fa-exclamation-triangle text-danger me-1"></i>' : '';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="fw-bold">${c.student_email}</td>
+                        <td>${c.certificate_name}</td>
+                        <td class="${badgeColor} trust-score">${warningIcon}${c.verification_score}%</td>
+                        <td>
+                            <button class="btn btn-success btn-sm me-1" onclick="verifyCert(${c.id}, 'Verified')"><i class="fas fa-check"></i> Verify</button>
+                            <button class="btn btn-danger btn-sm" onclick="verifyCert(${c.id}, 'Rejected')"><i class="fas fa-times"></i> Reject</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        } catch (err) { 
+            tbody.innerHTML = "<tr><td colspan='4' class='text-center text-danger'>Failed to load data. Check backend connection.</td></tr>";
+        }
+    }
+
+    // --- 3. சரிபார்ப்பு நிலை மாற்ற (Verify/Reject) ---
+    async function verifyCert(id, status) {
+        if(!confirm(`Do you want to ${status} this certificate?`)) return;
+
+        try {
+            const res = await fetch("http://127.0.0.1:8000/api/admin/verify-cert", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id, status })
+            });
+            const data = await res.json();
+            alert(data.message);
+            loadPendingCertificates(); // லிஸ்டை அப்டேட் செய்கிறோம்
+        } catch (err) { alert("Action failed!"); }
+    }
+
+    // --- 4. சார்ட் வரைதல் ---
+    function initChart() {
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+                datasets: [{
+                    label: 'AI Matching Accuracy (%)',
+                    data: [70, 75, 88, 85, 92],
+                    borderColor: '#007bff',
+                    backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+
+    // Run on Load
+    loadStats();
+    loadPendingCertificates();
+</script>
+</body>
+</html>

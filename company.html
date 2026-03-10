@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Dashboard | AI Placement Hub</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background: #f4f7f6; padding-top: 80px; font-family: 'Segoe UI', sans-serif; }
+        .navbar { background-color: #0d6efd; padding: 15px; }
+        .card { padding: 30px; border-radius: 15px; border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .btn-post { background-color: #0d6efd; color: white; font-weight: bold; border-radius: 8px; border: none; }
+        .btn-post:hover { background-color: #0b5ed7; }
+        .badge-score { font-size: 0.85rem; padding: 8px 12px; border-radius: 20px; }
+        .list-group-item { border-left: 5px solid #0d6efd; margin-bottom: 12px; border-radius: 10px !important; transition: 0.3s; background: #fff; }
+        .list-group-item:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar navbar-dark shadow-sm fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">🏢 Company Placement Dashboard</a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- 1. இடது பக்கம்: ஜாப் போஸ்ட் செய்யும் படிவம் -->
+        <div class="col-md-5">
+            <div class="card bg-white shadow-sm">
+                <h3 class="mb-4 text-primary fw-bold">Post Internship / Job</h3>
+                <hr>
+                <div class="mb-3">
+                    <label class="form-label">Job Title</label>
+                    <input id="jobTitle" class="form-control" placeholder="e.g. Web Developer">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Required Skills (Keywords for AI Search)</label>
+                    <input id="jobSkills" class="form-control" placeholder="e.g. Python, Java, React">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Minimum CGPA Required</label>
+                    <input id="minCgpa" type="number" step="0.1" class="form-control" placeholder="e.g. 7.5">
+                </div>
+
+                <button class="btn btn-post w-100 p-2 shadow-sm" onclick="postJob()">
+                    <i class="fas fa-search me-2"></i> Post & Find Best Matching Students
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. வலது பக்கம்: AI தேர்ந்தெடுத்த மாணவர்கள் பட்டியல் -->
+        <div class="col-md-7">
+            <div class="card bg-white shadow-sm">
+                <h4 class="mb-3 fw-bold">AI Shortlisted Students</h4>
+                <p class="text-muted small">AI is matching student skills with your job keywords.</p>
+                <hr>
+                <ul class="list-group" id="studentList">
+                    <!-- மாணவர்கள் பட்டியல் இங்கே வரும் -->
+                    <li class="list-group-item text-center text-muted border-0">Please enter requirements to see matching students...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. ஜாப் போஸ்ட் செய்யும் பங்க்ஷன்
+    async function postJob() {
+        const title = document.getElementById("jobTitle").value;
+        const skills = document.getElementById("jobSkills").value;
+        const min_cgpa = document.getElementById("minCgpa").value;
+
+        if(!title || !min_cgpa || !skills) {
+            alert("தயவுசெய்து அனைத்து விவரங்களையும் பூர்த்தி செய்யவும்!");
+            return;
+        }
+
+        try {
+            // ஜாப் விவரங்களை சேமிக்கிறோம்
+            const response = await fetch("http://127.0.0.1:8000/api/job/post", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title, skills, min_cgpa })
+            });
+            const data = await response.json();
+            
+            // ஜாப் சேமிக்கப்பட்டவுடன் மாணவர்களைத் தேடுகிறோம்
+            loadShortlisted(min_cgpa, skills);
+            
+        } catch (err) {
+            alert("பேக்கெண்ட் உடன் இணைக்க முடியவில்லை!");
+        }
+    }
+
+    // 2. ✅ KEYWORDS வைத்து மாணவர்களைத் தேடும் புதிய பங்க்ஷன்
+    async function loadShortlisted(cgpa, skills) {
+        const list = document.getElementById("studentList");
+        list.innerHTML = "<li class='list-group-item text-center border-0'><div class='spinner-border text-primary' role='status'></div><br>AI is matching profiles...</li>";
+
+        try {
+            // இப்போ URL-ல் CGPA மற்றும் Skills இரண்டையும் சேர்த்து அனுப்புகிறோம்
+            const response = await fetch(`http://127.0.0.1:8000/api/students/shortlist?minCgpa=${cgpa}&skills=${skills}`);
+            const students = await response.json();
+
+            list.innerHTML = ""; 
+
+            if(students.length === 0) {
+                list.innerHTML = "<li class='list-group-item text-danger text-center border-0'>மன்னிக்கவும்! இந்த தகுதிக்கு ஏற்ற மாணவர்கள் யாரும் இல்லை.</li>";
+                return;
+            }
+
+            // 'forEach' லூப் மூலம் எத்தனை மாணவர்கள் இருந்தாலும் எல்லாரையும் திரையில் காட்டும்
+            students.forEach(s => {
+                list.innerHTML += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center shadow-sm">
+                        <div>
+                            <b class="text-dark">${s.name.toUpperCase()}</b> <br>
+                            <small class="text-muted">CGPA: ${s.cgpa} | AI Score: ${s.score}%</small> <br>
+                            <small class="text-primary fw-bold">Skills: ${s.skills}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-success mb-2 d-block badge-score">AI Match: ${s.score}%</span>
+                            <button class="btn btn-sm btn-primary" onclick="sendInterviewMail('${s.email}', '${s.name}')">
+                                <i class="fas fa-envelope me-1"></i> Call for Interview
+                            </button>
+                        </div>
+                    </li>
+                `;
+            });
+        } catch (err) {
+            list.innerHTML = "<li class='list-group-item text-danger text-center border-0'>டேட்டா எடுப்பதில் பிழை!</li>";
+        }
+    }
+
+    // 3. மாணவருக்கு மெயில் அனுப்பும் பாவனை (Simulation)
+    async function sendInterviewMail(studentEmail, studentName) {
+        const jobTitle = document.getElementById("jobTitle").value || "Position";
+        if(!confirm(`${studentName}-க்கு இன்டர்வியூ அழைப்பு அனுப்பலாமா?`)) return;
+
+        try {
+            const response = await fetch("http://127.0.0.1:8000/api/send-email", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: studentEmail, studentName: studentName, jobTitle: jobTitle })
+            });
+            const data = await response.json();
+            alert(data.message);
+        } catch (err) {
+            alert("Email அனுப்ப முடியவில்லை.");
+        }
+    }
+</script>
+
+</body>
+</html>
